@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Jhaycee 🌷</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+        .font-pixel { font-family: 'Press Start 2P', cursive; }
+        .font-typewriter { font-family: 'VT323', monospace; }
+        @keyframes sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+        .animate-sway { animation: sway 3s infinite ease-in-out; }
+        @keyframes bounce-pixel { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .animate-bounce-pixel { animation: bounce-pixel 2s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        .animate-blink { animation: blink 1s step-end infinite; }
+        @keyframes confetti-fall { 0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; } 100% { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+        .confetti { position: absolute; width: 10px; height: 10px; animation: confetti-fall 4s linear forwards; }
+        @keyframes pop-in { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+        .animate-pop-in { animation: pop-in 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // --- ICONS (Inline SVGs to avoid dependencies) ---
+        const HeartIcon = ({ size = 24, fill = "none", className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+            </svg>
+        );
+
+        const ArrowRightIcon = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M5 12h14"/>
+                <path d="m12 5 7 7-7 7"/>
+            </svg>
+        );
+
+        // --- MAIN APP COMPONENT ---
+        const VintageTulipApp = () => {
+            const [stage, setStage] = React.useState('boot');
+            const [textIndex, setTextIndex] = React.useState(0);
+            const [showNextArrow, setShowNextArrow] = React.useState(false);
+            
+            // "No" button logic
+            const [noClicked, setNoClicked] = React.useState(false);
+            const [runAwayCount, setRunAwayCount] = React.useState(0);
+            const [noButtonPos, setNoButtonPos] = React.useState({ top: 'auto', left: 'auto' });
+            const [isHoveringNo, setIsHoveringNo] = React.useState(false);
+
+            const recipientName = "Jhaycee A. Lactao";
+            const loveLetterLines = [
+                `Dearest ${recipientName},`,
+                "",
+                "In the vast open world of life,",
+                "I've found my favorite map in you.",
+                "Every level feels easier,",
+                "and every victory sweeter,",
+                "when you are by my side.",
+                "",
+                "You are the high score",
+                "I never knew I was chasing.",
+                "",
+                "Press start to continue..."
+            ];
+
+            // --- STAGE 1: BOOT SEQUENCE ---
+            const [loadingProgress, setLoadingProgress] = React.useState(0);
+            React.useEffect(() => {
+                if (stage === 'boot') {
+                    const interval = setInterval(() => {
+                        setLoadingProgress(prev => {
+                            if (prev >= 100) {
+                                clearInterval(interval);
+                                setTimeout(() => setStage('garden'), 800);
+                                return 100;
+                            }
+                            return prev + 5;
+                        });
+                    }, 100);
+                    return () => clearInterval(interval);
+                }
+            }, [stage]);
+
+            // --- STAGE 3: TYPEWRITER EFFECT ---
+            const [currentLineIndex, setCurrentLineIndex] = React.useState(0);
+            const [displayedText, setDisplayedText] = React.useState("");
+            
+            React.useEffect(() => {
+                if (stage === 'letter') {
+                    if (currentLineIndex < loveLetterLines.length) {
+                        const line = loveLetterLines[currentLineIndex];
+                        let charIndex = 0;
+                        const typeInterval = setInterval(() => {
+                            if (charIndex <= line.length) {
+                                setDisplayedText(prev => {
+                                    const pastLines = loveLetterLines.slice(0, currentLineIndex).join('\n');
+                                    const currentLinePart = line.substring(0, charIndex);
+                                    return pastLines + (pastLines ? '\n' : '') + currentLinePart;
+                                });
+                                charIndex++;
+                            } else {
+                                clearInterval(typeInterval);
+                                setTimeout(() => setCurrentLineIndex(prev => prev + 1), 600);
+                            }
+                        }, 50);
+                        return () => clearInterval(typeInterval);
+                    } else {
+                        setShowNextArrow(true);
+                    }
+                }
+            }, [stage, currentLineIndex]);
+
+            // --- NO BUTTON LOGIC ---
+            const handleNoInteraction = () => {
+                if (runAwayCount < 3) {
+                    const x = Math.random() * 60 + 20; 
+                    const y = Math.random() * 60 + 20;
+                    setNoButtonPos({ top: `${y}%`, left: `${x}%` });
+                    setIsHoveringNo(true);
+                    setRunAwayCount(prev => prev + 1);
+                } 
+            };
+
+            const handleNoClick = () => {
+                if (runAwayCount < 3) {
+                    handleNoInteraction();
+                } else {
+                    setNoClicked(true);
+                }
+            };
+
+            // --- COMPONENTS ---
+            const PixelTulip = ({ color = "#FF9EAA", delay = 0, scale = 1 }) => (
+                <div className="relative w-8 h-12 mx-2 animate-sway origin-bottom" style={{ animationDelay: `${delay}s`, transform: `scale(${scale})` }}>
+                    <div className="absolute top-0 left-1 w-6 h-6" style={{ backgroundColor: color, borderRadius: '4px 4px 10px 10px', boxShadow: 'inset -2px -2px 0 rgba(0,0,0,0.2)' }}></div>
+                    <div className="absolute top-0 left-0 w-2 h-2 bg-white opacity-40 rounded-full"></div>
+                    <div className="absolute -top-1 left-1 w-2 h-2" style={{ backgroundColor: color }}></div>
+                    <div className="absolute -top-1 left-5 w-2 h-2" style={{ backgroundColor: color }}></div>
+                    <div className="absolute -top-2 left-3 w-2 h-2" style={{ backgroundColor: color }}></div>
+                    <div className="absolute top-6 left-3 w-2 h-6 bg-[#88B04B]"></div>
+                    <div className="absolute top-8 left-0 w-3 h-2 bg-[#88B04B] rounded-tl-lg"></div>
+                </div>
+            );
+
+            const PixelHeart = ({ scale = 6 }) => {
+                const matrix = [
+                    [0, 1, 1, 0, 0, 1, 1, 0],
+                    [1, 1, 1, 1, 1, 1, 1, 1],
+                    [1, 1, 1, 1, 1, 1, 1, 1],
+                    [1, 1, 1, 1, 1, 1, 1, 1],
+                    [0, 1, 1, 1, 1, 1, 1, 0],
+                    [0, 0, 1, 1, 1, 1, 0, 0],
+                    [0, 0, 0, 1, 1, 0, 0, 0],
+                ];
+                return (
+                    <div style={{ display: 'grid', gridTemplateColumns: `repeat(8, ${scale}px)` }}>
+                        {matrix.map((row, rI) => row.map((cell, cI) => (
+                            <div key={`${rI}-${cI}`} style={{ width: scale, height: scale, backgroundColor: cell ? '#D95F76' : 'transparent', boxShadow: cell ? 'inset -1px -1px 0 rgba(0,0,0,0.1)' : 'none' }} />
+                        )))}
+                    </div>
+                );
+            };
+
+            const CRTScreen = ({ children }) => (
+                <div className="relative min-h-screen w-full bg-[#FFF8E7] overflow-hidden font-pixel selection:bg-[#FF9EAA] selection:text-white">
+                    <div className="absolute inset-0 pointer-events-none z-50 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.1)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_4px,6px_100%]"></div>
+                    <div className="absolute inset-0 pointer-events-none z-40 bg-[radial-gradient(circle,rgba(0,0,0,0)_60%,rgba(74,59,50,0.4)_100%)]"></div>
+                    <div className="relative z-30 h-full w-full flex flex-col">
+                        {children}
+                    </div>
+                </div>
+            );
+
+            return (
+                <CRTScreen>
+                    {stage === 'boot' && (
+                        <div className="flex flex-col items-center justify-center h-screen bg-[#2D2420] text-[#88B04B]">
+                            <div className="mb-8 text-xl animate-pulse">SYSTEM BOOTING...</div>
+                            <div className="w-64 h-6 border-4 border-[#88B04B] p-1 relative">
+                                <div className="h-full bg-[#FF9EAA] transition-all duration-100 ease-linear" style={{ width: `${loadingProgress}%` }}></div>
+                            </div>
+                            <div className="mt-4 text-xs font-typewriter text-[#FFF8E7]">Loading affections: {loadingProgress}%</div>
+                        </div>
+                    )}
+
+                    {stage === 'garden' && (
+                        <div className="flex flex-col items-center justify-center h-screen relative">
+                            <div className="absolute top-10 text-[#D95F76] text-xl md:text-3xl text-center leading-relaxed">
+                                <span className="block text-xs text-[#4A3B32] mb-2">WELCOME TO</span>
+                                Jhaycee's Garden
+                            </div>
+                            <button onClick={() => setStage('letter')} className="group relative cursor-pointer animate-bounce-pixel transition-transform hover:scale-110 active:scale-95">
+                                <div className="w-40 h-28 bg-[#FFF] border-4 border-[#4A3B32] relative flex items-center justify-center shadow-[8px_8px_0_rgba(74,59,50,0.2)]">
+                                    <div className="absolute top-0 left-0 w-0 h-0 border-l-[75px] border-r-[75px] border-t-[50px] border-l-transparent border-r-transparent border-t-[#E6D5C3]"></div>
+                                    <div className="z-10 bg-[#D95F76] p-2 rounded-full border-2 border-[#8a2c3e]">
+                                        <HeartIcon fill="white" size={24} className="text-white" />
+                                    </div>
+                                </div>
+                                <div className="absolute -bottom-12 left-1/2 -translate-x-1/2 text-[10px] text-[#4A3B32] whitespace-nowrap bg-white/80 px-2 py-1 rounded">[CLICK TO OPEN]</div>
+                            </button>
+                            <div className="absolute bottom-0 w-full h-24 bg-[#6B8C42] border-t-4 border-[#4A3B32] flex items-end justify-center pb-4 space-x-4 md:space-x-12 overflow-hidden">
+                                <PixelTulip delay={0} />
+                                <PixelTulip color="#D95F76" delay={1.2} />
+                                <PixelTulip delay={0.5} />
+                                <PixelTulip color="#FFF" delay={2} />
+                                <PixelTulip delay={0.8} />
+                                <PixelTulip color="#D95F76" delay={1.5} />
+                            </div>
+                        </div>
+                    )}
+
+                    {stage === 'letter' && (
+                        <div className="flex items-center justify-center h-screen p-4">
+                            <div className="w-full max-w-2xl bg-white border-4 border-[#4A3B32] shadow-[10px_10px_0_rgba(74,59,50,0.2)] p-6 md:p-10 relative">
+                                <div className="absolute top-0 left-0 w-full h-8 bg-[#4A3B32] flex items-center px-2 justify-between">
+                                    <span className="text-white text-xs">♥ message_from_josch.txt</span>
+                                    <div className="flex gap-1"><div className="w-3 h-3 bg-[#FF9EAA]"></div><div className="w-3 h-3 bg-[#FFF]"></div></div>
+                                </div>
+                                <div className="mt-6 font-typewriter text-lg md:text-2xl text-[#4A3B32] leading-relaxed whitespace-pre-wrap h-[50vh] overflow-y-auto">
+                                    {displayedText}<span className="animate-blink inline-block w-2 h-5 bg-[#D95F76] ml-1 align-middle"></span>
+                                </div>
+                                {showNextArrow && (
+                                    <button onClick={() => setStage('question')} className="absolute bottom-4 right-4 flex items-center gap-2 text-[#D95F76] hover:text-[#FF9EAA] text-xs animate-bounce">
+                                        NEXT LEVEL <ArrowRightIcon size={16} />
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    {stage === 'question' && (
+                        <div className="flex flex-col items-center justify-center h-screen relative p-4 text-center">
+                            <div className="mb-12 animate-bounce-pixel"><PixelHeart scale={20} /></div>
+                            <h1 className="text-xl md:text-3xl text-[#4A3B32] mb-12 leading-normal">PLAYER 1 ASKS:<br/><span className="text-[#D95F76]">Will you be my Valentine?</span></h1>
+                            <div className="flex gap-8 items-center justify-center w-full relative h-32">
+                                <button onClick={() => setStage('success')} className="bg-[#FF9EAA] border-b-4 border-r-4 border-[#D95F76] text-white px-8 py-4 text-sm md:text-xl active:translate-y-1 active:border-0 transition-all hover:bg-[#ff8a99] z-20">YES! &lt;3</button>
+                                <div className="relative w-32 h-20 flex items-center justify-center">
+                                    {!noClicked ? (
+                                        <button 
+                                            onMouseEnter={handleNoInteraction}
+                                            onClick={handleNoClick}
+                                            style={{ 
+                                                position: isHoveringNo && runAwayCount < 3 ? 'fixed' : 'absolute',
+                                                top: isHoveringNo && runAwayCount < 3 ? noButtonPos.top : 'auto',
+                                                left: isHoveringNo && runAwayCount < 3 ? noButtonPos.left : 'auto',
+                                                transition: 'all 0.2s ease',
+                                                zIndex: 100
+                                            }}
+                                            className="bg-[#CCC] border-b-4 border-r-4 border-[#999] text-[#666] px-4 py-2 text-xs hover:bg-[#BBB] whitespace-nowrap active:translate-y-1"
+                                        >
+                                            NO
+                                        </button>
+                                    ) : (
+                                        <div className="flex flex-col items-center animate-pop-in">
+                                            <div className="flex items-end justify-center -space-x-4 mb-2">
+                                                <div className="-rotate-12 transform scale-75 origin-bottom"><PixelTulip color="#FF9EAA" /></div>
+                                                <div className="z-10 transform scale-90 origin-bottom"><PixelTulip color="#D95F76" /></div>
+                                                <div className="rotate-12 transform scale-75 origin-bottom"><PixelTulip color="#FFF" /></div>
+                                            </div>
+                                            <div className="font-pixel text-[10px] text-[#D95F76] whitespace-nowrap bg-white/80 p-1 rounded border border-[#D95F76]">Are you sure?</div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {stage === 'success' && (
+                        <div className="flex flex-col items-center justify-center h-screen text-center p-6 overflow-hidden">
+                            {[...Array(50)].map((_, i) => (
+                                <div key={i} className="confetti" style={{ left: `${Math.random() * 100}vw`, backgroundColor: ['#FF9EAA', '#D95F76', '#88B04B', '#FFF'][Math.floor(Math.random() * 4)], animationDelay: `${Math.random() * 2}s`, animationDuration: `${Math.random() * 3 + 2}s` }} />
+                            ))}
+                            <div className="z-10 bg-white/90 p-8 border-4 border-[#4A3B32] shadow-[12px_12px_0_rgba(74,59,50,0.2)] max-w-lg">
+                                <h2 className="text-[#D95F76] text-2xl md:text-4xl mb-6 animate-pulse">QUEST ACCEPTED!</h2>
+                                <div className="font-typewriter text-xl md:text-2xl text-[#4A3B32] space-y-4 mb-8">
+                                    <p>New Objective Unlocked:</p>
+                                    <div className="border-2 border-dashed border-[#88B04B] p-4 bg-[#F4F9ED]">
+                                        <p className="font-bold">✨ A Romantic Feast ✨</p>
+                                        <p className="mt-2">Location: <span className="text-[#D95F76]">Italianni's</span></p>
+                                        <p>Reward: Food & My Heart</p>
+                                    </div>
+                                    <p className="text-sm italic mt-4">"No matter the level, I choose you every time."</p>
+                                </div>
+                            </div>
+                            <div className="absolute bottom-0 w-full flex justify-center space-x-2 opacity-50"><PixelTulip /><PixelTulip color="#D95F76" /><PixelTulip /></div>
+                        </div>
+                    )}
+                </CRTScreen>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<VintageTulipApp />);
+    </script>
+</body>
+</html>
